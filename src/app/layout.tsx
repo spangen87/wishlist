@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Fraunces, Nunito } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/components/AuthProvider";
+import { ChildModeGuard } from "@/components/ChildModeGuard";
 import { InstallPrompt } from "@/components/InstallPrompt";
 
 const fraunces = Fraunces({
@@ -63,7 +64,9 @@ export default function RootLayout({
             `,
           }}
         />
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          <ChildModeGuard>{children}</ChildModeGuard>
+        </AuthProvider>
         <InstallPrompt />
       </body>
     </html>

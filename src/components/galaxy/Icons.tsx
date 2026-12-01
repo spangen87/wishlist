@@ -211,3 +211,12 @@ export function Camera({ size = 14, color = 'currentColor', className, style }: 
     </svg>
   );
 }
+
+export function Lock({ size = 14, color = 'currentColor', className, style }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} style={style} aria-hidden="true">
+      <rect x="4" y="9" width="12" height="8.5" rx="2" />
+      <path d="M7 9V6.5a3 3 0 0 1 6 0V9" />
+    </svg>
+  );
+}

@@ -19,6 +19,7 @@ export {
   Note as NoteIcon,
   LogOut,
   Camera,
+  Lock,
 } from './Icons';
 export { Starfield, TwinklingStars, Aurora } from './Starfield';
 export { NightShell, LightShell } from './NightShell';
