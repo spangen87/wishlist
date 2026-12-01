@@ -19,9 +19,14 @@ interface WishItemCardProps {
   index?: number;
   /** Tells the page when this card's edit form opens or closes. */
   onEditingChange?: (editing: boolean) => void;
+  /**
+   * Hearts or un-hearts the wish. Defaults to a direct write, which only the
+   * child may do — a parent in child mode passes the set-favorite API instead.
+   */
+  onToggleFavorite?: (isFavorite: boolean) => Promise<void>;
 }
 
-export function WishItemCard({ item, wishlistId, totalFavorites, totalPhotos, index = 0, onEditingChange }: WishItemCardProps) {
+export function WishItemCard({ item, wishlistId, totalFavorites, totalPhotos, index = 0, onEditingChange, onToggleFavorite }: WishItemCardProps) {
   const accent = ACCENTS[index % ACCENTS.length];
   const [editMode, setEditMode] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -156,7 +161,8 @@ export function WishItemCard({ item, wishlistId, totalFavorites, totalPhotos, in
       return;
     }
     try {
-      await updateWishItem(wishlistId, item.id, { isFavorite: !item.isFavorite });
+      if (onToggleFavorite) await onToggleFavorite(!item.isFavorite);
+      else await updateWishItem(wishlistId, item.id, { isFavorite: !item.isFavorite });
     } catch {
       // silent
     }

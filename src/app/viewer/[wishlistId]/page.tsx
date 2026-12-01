@@ -13,7 +13,8 @@ import { wishlistNameAmong } from '@/lib/wishlist-kind';
 import { LoadingSkeleton } from '@/components/wishlist/LoadingSkeleton';
 import type { WishItemDoc, PurchaseStatusDoc, WishlistDoc } from '@/types/firestore';
 import Link from 'next/link';
-import { LightShell, ArrowLeft, Cog, Plus, Pencil, Heart, Calendar, Molly } from '@/components/galaxy';
+import { LightShell, ArrowLeft, Cog, Plus, Pencil, Heart, Calendar, Molly, Lock } from '@/components/galaxy';
+import { childViewPath, setChildModeLock } from '@/lib/child-mode';
 
 export default function ViewerWishlistPage({
   params,
@@ -46,6 +47,7 @@ export default function ViewerWishlistPage({
   const [childNames, setChildNames] = useState<Map<string, string>>(new Map());
   const [occasion, setOccasion] = useState<{ name: string; date: string } | null>(null);
   const [showAddItem, setShowAddItem] = useState(false);
+  const [showChildModeInfo, setShowChildModeInfo] = useState(false);
   const [renameValue, setRenameValue] = useState('');
   const [isRenaming, setIsRenaming] = useState(false);
   const [renameError, setRenameError] = useState<string | null>(null);
@@ -62,6 +64,7 @@ export default function ViewerWishlistPage({
     setStatuses({});
     setDataLoading(true);
     setShowAddItem(false);
+    setShowChildModeInfo(false);
     setIsRenaming(false);
     setRenameError(null);
     setAddItemError(null);
@@ -275,6 +278,14 @@ export default function ViewerWishlistPage({
       const body = await res.json().catch(() => ({}));
       throw new Error(res.status === 409 && body.error ? body.error : 'Något gick fel. Försök igen.');
     }
+  }
+
+  // Hand the phone to the child: the lock goes on first, so even a quick tap
+  // on the back button lands in the child's view rather than this one.
+  function startChildMode() {
+    if (!user) return;
+    setChildModeLock({ uid: user.uid, wishlistId });
+    router.push(childViewPath(wishlistId));
   }
 
   async function handleRename() {
@@ -620,6 +631,15 @@ export default function ViewerWishlistPage({
             >
               <Plus size={12} /> {showAddItem ? 'Avbryt' : 'Lägg till önskemål'}
             </button>
+            <button
+              type="button"
+              onClick={() => setShowChildModeInfo((v) => !v)}
+              aria-expanded={showChildModeInfo}
+              className="flex items-center gap-1.5 text-[13px] px-3 py-2 min-h-[40px]"
+              style={{ color: 'var(--color-muted-light)' }}
+            >
+              <Lock size={14} /> Barnläge
+            </button>
             <Link
               href={`/wishlist/${wishlistId}/settings`}
               className="flex items-center gap-1.5 text-[13px] px-3 py-2 min-h-[40px]"
@@ -627,6 +647,39 @@ export default function ViewerWishlistPage({
             >
               <Cog size={14} /> Inställningar
             </Link>
+          </div>
+        )}
+
+        {isParent && showChildModeInfo && (
+          <div
+            className="mt-3 rounded-xl p-4"
+            style={{ background: 'var(--color-accent-soft)' }}
+          >
+            <p className="text-[13px] font-bold" style={{ color: 'var(--color-ink-light)' }}>
+              Låna ut telefonen till {childName || 'barnet'}
+            </p>
+            <p className="mt-1 text-[12px] leading-snug" style={{ color: 'var(--color-muted-light)' }}>
+              Telefonen visar listan precis som {childName || 'barnet'} ser den – önskemålen
+              går att lägga till och ändra, men köp, reservationer och anteckningar syns
+              inte. Du kommer tillbaka hit med ditt lösenord.
+            </p>
+            <div className="mt-3 flex items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                onClick={startChildMode}
+                className="light-cta flex items-center gap-1.5"
+              >
+                <Lock size={12} /> Starta barnläge
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowChildModeInfo(false)}
+                className="text-[13px] px-3 py-2 min-h-[40px]"
+                style={{ color: 'var(--color-muted-light)' }}
+              >
+                Avbryt
+              </button>
+            </div>
           </div>
         )}
       </div>
